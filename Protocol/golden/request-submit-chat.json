@@ -1,0 +1,8 @@
+{
+  "action" : "chat",
+  "id" : "11111111-2222-3333-4444-555555555555",
+  "operation" : "submit",
+  "prompt" : "Hello Mac",
+  "token" : "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+  "version" : 3
+}

@@ -1,0 +1,35 @@
+{
+  "allowsControl" : true,
+  "jobs" : [
+    {
+      "action" : "automate",
+      "id" : "11111111-2222-3333-4444-555555555555",
+      "prompt" : "open Notes",
+      "result" : "✓ Opened Notes",
+      "state" : "running"
+    }
+  ],
+  "models" : [
+    {
+      "bytes" : 986061892,
+      "details" : "qwen2 · 1.5B · Q4_K_M",
+      "fit" : "Fits comfortably",
+      "fitNote" : "Needs about 1.5 GB of 8 GB memory",
+      "installed" : true,
+      "name" : "qwen2.5:1.5b",
+      "role" : "Primary"
+    }
+  ],
+  "revision" : 7,
+  "runtime" : {
+    "endpoint" : "NOVA own server",
+    "freeBytes" : 2,
+    "macName" : "Test Mac",
+    "modelsBytes" : 1,
+    "modelsPath" : "\/models",
+    "note" : "note",
+    "running" : true,
+    "version" : "0.21.0"
+  },
+  "snapshot" : "AQID"
+}

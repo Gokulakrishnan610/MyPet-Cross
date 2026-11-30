@@ -1,0 +1,13 @@
+{
+  "capabilities" : [
+    "chat",
+    "search",
+    "agent",
+    "screen",
+    "models"
+  ],
+  "jobs" : [
+
+  ],
+  "revision" : 0
+}

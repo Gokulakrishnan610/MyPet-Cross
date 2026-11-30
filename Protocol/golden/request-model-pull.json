@@ -1,0 +1,6 @@
+{
+  "operation" : "pullModel",
+  "prompt" : "qwen2.5:1.5b",
+  "token" : "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+  "version" : 3
+}
