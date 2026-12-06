@@ -1,17 +1,17 @@
 import Foundation
 import Network
 
-// Uses Mac NOVA's own NovaLink client code (the same code the iPhone app uses) against another host.
+// Uses Mac Rova's own RovaLink client code (the same code the iPhone app uses) against another host.
 // Usage: swift-client <port> <pairing code>
 @main
 enum SwiftClient {
     static func main() async throws {
         let port = NWEndpoint.Port(rawValue: UInt16(CommandLine.arguments[1])!)!
-        guard let pairing = NovaLink.Pairing(code: CommandLine.arguments[2]) else { fatalError("bad code") }
+        guard let pairing = RovaLink.Pairing(code: CommandLine.arguments[2]) else { fatalError("bad code") }
         let endpoint = NWEndpoint.hostPort(host: "127.0.0.1", port: port)
-        func call(_ op: NovaLink.Request.Operation, id: UUID? = nil, action: NovaLink.Action? = nil, prompt: String? = nil,
-                  pairing: NovaLink.Pairing = pairing, token: Data? = nil) async throws -> NovaLink.Reply {
-            try await NovaLink.exchange(.init(token: token ?? pairing.token, operation: op, id: id, action: action, prompt: prompt),
+        func call(_ op: RovaLink.Request.Operation, id: UUID? = nil, action: RovaLink.Action? = nil, prompt: String? = nil,
+                  pairing: RovaLink.Pairing = pairing, token: Data? = nil) async throws -> RovaLink.Reply {
+            try await RovaLink.exchange(.init(token: token ?? pairing.token, operation: op, id: id, action: action, prompt: prompt),
                                         endpoint: endpoint, pairing: pairing)
         }
         let id = UUID()
@@ -28,7 +28,7 @@ enum SwiftClient {
         precondition(denied.error != nil, "automate should be gated")
         let removed = try await call(.removeJob, id: id)
         precondition(removed.jobs.isEmpty, "remove failed")
-        let wrong = NovaLink.Pairing(fingerprint: Data(repeating: 1, count: 32), token: pairing.token)
+        let wrong = RovaLink.Pairing(fingerprint: Data(repeating: 1, count: 32), token: pairing.token)
         let rejected = try? await call(.status, pairing: wrong)
         precondition(rejected == nil, "wrong pin accepted")
         print("OK: Swift client (iPhone code) works with the C# host over TLS 1.3")

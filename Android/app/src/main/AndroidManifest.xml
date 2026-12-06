@@ -26,8 +26,8 @@
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="NOVA"
-        android:theme="@style/Theme.Nova"
+        android:label="Rova"
+        android:theme="@style/Theme.Rova"
         android:usesCleartextTraffic="false"
         android:enableOnBackInvokedCallback="true"
         android:roundIcon="@mipmap/ic_launcher_round">

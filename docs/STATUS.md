@@ -1,4 +1,4 @@
-# NOVA project status: Android and Windows
+# Rova project status: Android and Windows
 
 Code state as of 10 November 2026.
 
@@ -9,7 +9,7 @@ Code state as of 10 November 2026.
 |---|---|---|
 | Android | Beta, partly verified | Yes (Samsung SM-A166P, Android 16) |
 | Windows | Early alpha | **No.** Compiled on a Mac, never run on Windows |
-| NovaLink protocol (v3) | Stable | Automated tests across Swift, Kotlin and C# |
+| RovaLink protocol (v3) | Stable | Automated tests across Swift, Kotlin and C# |
 
 ## Features
 
@@ -22,7 +22,7 @@ Code state as of 10 November 2026.
 | Apple on-device model | Not applicable | Not applicable |
 | Dictation and spoken replies | Built | Spoken replies only |
 | Photo questions or photo text | Built (text) | No |
-| "Hey Nova" | Built | No |
+| "Hey Rova" | Built | No |
 | Pet | Verified | No |
 | Floating pet over other apps | Verified | No |
 | Chat history with retention | Built | No |
@@ -32,7 +32,7 @@ Code state as of 10 November 2026.
 | Computer agent (automation) | Controls computer: built | **Not built** |
 | Web search for the phone | Built | **Not built** |
 
-## Computer connection (NovaLink)
+## Computer connection (RovaLink)
 
 | Item | State |
 |---|---|
@@ -48,14 +48,14 @@ Code state as of 10 November 2026.
 ## Pending work
 
 ### Android
-- Test the recommended Qwen2.5 0.5B model, alarms, reminders, calendar, "Hey Nova", dictation and photo text.
+- Test the recommended Qwen2.5 0.5B model, alarms, reminders, calendar, "Hey Rova", dictation and photo text.
 - Re-test the computer screens after the redesign.
 - Signed release build (only a debug APK exists).
 
 ### Windows
 - First run and testing on a real Windows PC (window, discovery, firewall prompt, screen sharing).
 - The computer agent (UI Automation, mouse and keyboard, screenshots).
-- Web search, dictation, "Hey Nova", pet, chat history, local memory.
+- Web search, dictation, "Hey Rova", pet, chat history, local memory.
 - Installer and code signing.
 
 ### Both

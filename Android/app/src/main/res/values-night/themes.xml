@@ -1,6 +1,6 @@
 <resources>
-    <style name="Theme.Nova" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/nova_bg</item>
+    <style name="Theme.Rova" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/rova_bg</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>

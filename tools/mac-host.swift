@@ -1,6 +1,6 @@
 import Foundation
 
-// A tiny Mac host for interoperability tests. It uses the real MacCompanion from Mac NOVA.
+// A tiny Mac host for interoperability tests. It uses the real MacCompanion from Mac Rova.
 // It prints "PORT <n>" and "CODE <pairing code>" and then serves until it is killed.
 @main
 @MainActor

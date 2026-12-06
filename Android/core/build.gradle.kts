@@ -15,6 +15,6 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
     // Interop tests find the Swift reference host through this variable (see ../../tools/run-mac-host.sh).
-    environment("NOVA_MAC_HOST", System.getenv("NOVA_MAC_HOST") ?: "")
+    environment("ROVA_MAC_HOST", System.getenv("ROVA_MAC_HOST") ?: "")
     testLogging { events("passed", "skipped", "failed"); showStandardStreams = true }
 }

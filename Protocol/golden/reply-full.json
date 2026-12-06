@@ -22,7 +22,7 @@
   ],
   "revision" : 7,
   "runtime" : {
-    "endpoint" : "NOVA own server",
+    "endpoint" : "Rova own server",
     "freeBytes" : 2,
     "macName" : "Test Mac",
     "modelsBytes" : 1,

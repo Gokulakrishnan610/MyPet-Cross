@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut android:shortcutId="ask" android:enabled="true" android:shortcutShortLabel="@string/shortcut_ask" android:shortcutLongLabel="@string/shortcut_ask_long">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="dev.nova.android" android:targetClass="dev.nova.app.MainActivity">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="dev.rova.android" android:targetClass="dev.rova.app.MainActivity">
             <extra android:name="route" android:value="OnPhone" />
         </intent>
     </shortcut>
     <shortcut android:shortcutId="connect" android:enabled="true" android:shortcutShortLabel="@string/shortcut_connect" android:shortcutLongLabel="@string/shortcut_connect_long">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="dev.nova.android" android:targetClass="dev.nova.app.MainActivity">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="dev.rova.android" android:targetClass="dev.rova.app.MainActivity">
             <extra android:name="route" android:value="Connection" />
         </intent>
     </shortcut>

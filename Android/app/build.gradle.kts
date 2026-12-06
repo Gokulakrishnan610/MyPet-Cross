@@ -5,10 +5,10 @@ plugins {
 }
 
 android {
-    namespace = "dev.nova.app"
+    namespace = "dev.rova.app"
     compileSdk = 36
     defaultConfig {
-        applicationId = "dev.nova.android"
+        applicationId = "dev.rova.android"
         minSdk = 29 // TLS 1.3 needs Android 10
         targetSdk = 36
         versionCode = 2

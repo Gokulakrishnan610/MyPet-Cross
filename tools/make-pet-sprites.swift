@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-// Renders Ember and Pip animation frames from Mac NOVA's own pet drawing, so every platform shows the same pet.
+// Renders Ember and Pip animation frames from Mac Rova's own pet drawing, so every platform shows the same pet.
 // Usage: make-pet-sprites <output folder>
 @main
 @MainActor

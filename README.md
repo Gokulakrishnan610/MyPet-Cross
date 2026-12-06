@@ -1,37 +1,42 @@
 <div align="center">
-  <img src="docs/images/icon.png" alt="NOVA icon" width="140" />
+  <img src="docs/images/icon.png" alt="Rova icon" width="140" />
 
-  # ✨ NOVA for Android and Windows
+  # ✨ Rova for Android and Windows
 
-  ### The same local-first agent as Mac NOVA, on your phone and your PC
+  ### The same local-first agent as Mac Rova, on your phone and your PC
   *One planner, three platforms, every phone pairs with every computer.*
 
 [![Android](https://img.shields.io/badge/Android-10%2B%20arm64-3DDC84.svg)](#-setup--development-guide)
 [![Windows](https://img.shields.io/badge/Windows-10%2B%20x64-0078D4.svg)](#-setup--development-guide)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.1-purple.svg)](https://kotlinlang.org)
 [![.NET](https://img.shields.io/badge/.NET-9%20%2B%20WPF-512BD4.svg)](https://dotnet.microsoft.com)
-[![Protocol](https://img.shields.io/badge/NovaLink-v3%20%C2%B7%20TLS%201.3-red.svg)](Protocol/NOVALINK.md)
+[![Protocol](https://img.shields.io/badge/RovaLink-v3%20%C2%B7%20TLS%201.3-red.svg)](Protocol/ROVALINK.md)
 [![Version](https://img.shields.io/badge/Version-Android%200.3%20%C2%B7%20Windows%200.2-yellow.svg)](#)
 
 <img src="docs/images/pets.png" width="560" alt="Ember the sunset cat and Pip the cloud dragon">
 
 **Android:** beta · **Windows:** built and tested on a Mac, not yet run on a PC · [Full status](docs/STATUS.md) · [Mac and iPhone](https://github.com/Gokulakrishnan610/MyPet-Apple)
 
+
 </div>
+
+> **🏷️ Formerly NOVA.** This project was called **NOVA** until December 2026. Several other apps and AI assistants already use that name, so it was renamed **Rova**, from *rover*: the explorer that goes out and does the work for you. Commits before the rename still say NOVA, NovaLink and `dev.nova`. They are the same project.
+>
+> **Coming from a NOVA build?** On Windows, the first launch moves `%APPDATA%\NOVA` and the downloaded models in `%LOCALAPPDATA%\NOVA` to the new `Rova` folders. On Android, Rova installs as a new app (`dev.rova.android`) beside the old one, so pair it with your computer again. The wake word is now **“Hey Rova”**, and the protocol is now RovaLink (`_rovalink._tcp`), so update the phone and the computer together.
 
 ---
 
 ## 📖 Table of Contents
 
 1. [🌟 Executive Summary](#-executive-summary)
-2. [🎯 Feature Parity with Mac NOVA](#-feature-parity-with-mac-nova)
+2. [🎯 Feature Parity with Mac Rova](#-feature-parity-with-mac-rova)
 3. [🏗 System Architecture](#-system-architecture)
 4. [🧠 The Shared Agent Core](#-the-shared-agent-core)
 5. [🪟 Windows Agent](#-windows-agent)
 6. [🤖 Android Agent](#-android-agent)
 7. [☀️ Everyday Helpers](#️-everyday-helpers)
 8. [📦 On-device Models (Android)](#-on-device-models-android)
-9. [🔗 Works with Every NOVA App](#-works-with-every-nova-app)
+9. [🔗 Works with Every Rova App](#-works-with-every-rova-app)
 10. [🔐 Security, Privacy & Approval Model](#-security-privacy--approval-model)
 11. [📸 Screenshots](#-screenshots)
 12. [🧪 Testing](#-testing)
@@ -45,16 +50,16 @@
 
 ## 🌟 Executive Summary
 
-**NOVA** is a personal assistant that plans a request into steps and carries them out with your approval, using models that run on your own device. This repository holds the **Android** and **Windows** apps. They share NOVA's planner with the Mac app, so the same sentence (*"remind me to call amma at 6:30 pm"*, *"tell me when AirPods Pro drop below 20k"*, *"youtube la believer song podu"*) is understood the same way everywhere.
+**Rova** is a personal assistant that plans a request into steps and carries them out with your approval, using models that run on your own device. This repository holds the **Android** and **Windows** apps. They share Rova's planner with the Mac app, so the same sentence (*"remind me to call amma at 6:30 pm"*, *"tell me when AirPods Pro drop below 20k"*, *"youtube la believer song podu"*) is understood the same way everywhere.
 
 - **Windows** gets the full desktop agent: built-in skills, a step-by-step agent that operates apps through UI Automation, files and PowerShell with Allow/Deny, memory, your own skills, MCP servers, schedules, price and page alerts, screen help through Windows OCR, and a secure box for passwords. A paired phone can drive it.
 - **Android** gets the same planner with phone tools: real alarms, timers and calendar events, opening apps, YouTube, web and news answers, prices, weather, volume, flashlight and battery, a morning briefing notification, clipboard actions, PDF and Word questions, memory and skills. Reminders and watches keep running in the background.
 
-Everything is local by default. The C# core is tested on a Mac against the same local models as Mac NOVA.
+Everything is local by default. The C# core is tested on a Mac against the same local models as Mac Rova.
 
 ---
 
-## 🎯 Feature Parity with Mac NOVA
+## 🎯 Feature Parity with Mac Rova
 
 | Feature | Mac | Windows | Android |
 |---|:---:|:---:|:---:|
@@ -89,9 +94,9 @@ Everything is local by default. The C# core is tested on a Mac against the same 
 graph TD
     subgraph Windows [Windows app · .NET 9 + WPF]
         WUI[Window: Chat · Agent · Everyday · Models · Connect]
-        Core[Nova.Core.Agent: planner, runner, agent loop, tools]
+        Core[Rova.Core.Agent: planner, runner, agent loop, tools]
         WP[WindowsPlatform: UI Automation, SendInput, OCR, audio, PowerShell, dialogs]
-        Host[LinkHost: NovaLink server]
+        Host[LinkHost: RovaLink server]
         Ollama[(Ollama · 127.0.0.1:11435)]
         WUI --> Core --> WP
         Core --> Ollama
@@ -100,7 +105,7 @@ graph TD
 
     subgraph Android [Android app · Kotlin + Compose]
         AUI[Chat · Settings · Models]
-        KCore[core: dev.nova.agent planner, time parser, watches, memory]
+        KCore[core: dev.rova.agent planner, time parser, watches, memory]
         Agent[PhoneAgent: intents, web, device, documents]
         LLM[MediaPipe on-device model]
         Work[WorkManager: reminders and watches]
@@ -109,23 +114,23 @@ graph TD
         Agent --> Work
     end
 
-    Phone[Any NOVA phone] <-->|NovaLink v3 · TLS 1.3 · pinned| Host
+    Phone[Any Rova phone] <-->|RovaLink v3 · TLS 1.3 · pinned| Host
 ```
 
 | Layer | Windows | Android |
 |---|---|---|
 | UI | WPF window with five tabs, toast cards, prompts | Jetpack Compose chat, settings, models |
-| Planner | `Nova.Core.Agent.TaskPlanner` (rules + model plans) | `dev.nova.agent.TaskPlanner` (rules) |
+| Planner | `Rova.Core.Agent.TaskPlanner` (rules + model plans) | `dev.rova.agent.TaskPlanner` (rules) |
 | Execution | `TaskRunner`, `LocalAgent` | `PhoneAgent` |
 | Tools | `CoreTools` + `WindowsPlatform` | Intents, `Web`, `Documents`, device managers |
-| Models | Ollama (same server design as Mac NOVA) | MediaPipe LLM Inference with downloaded models |
+| Models | Ollama (same server design as Mac Rova) | MediaPipe LLM Inference with downloaded models |
 | Background | 15-second scheduler while open | WorkManager every 15 minutes, notifications |
 
 ---
 
 ## 🧠 The Shared Agent Core
 
-Both apps reuse Mac NOVA's design, ported line by line so behaviour matches:
+Both apps reuse Mac Rova's design, ported line by line so behaviour matches:
 
 | Piece | What it does |
 |---|---|
@@ -155,9 +160,9 @@ Both apps reuse Mac NOVA's design, ported line by line so behaviour matches:
 | Computer | `system` (volume via Core Audio, mute, dark/light, battery, Wi-Fi, lock, disk), `say`, `ask`, `confirm` | Lock asks |
 | MCP | `mcp_tools`, `mcp "server.tool" {json}` | Each call asks unless pre-approved |
 
-**Passwords** — When the focused field is a password box (UI Automation `IsPassword`) or the text looks like a secret, NOVA shows a password prompt and types the value directly; the model only learns "credential filled".
+**Passwords** — When the focused field is a password box (UI Automation `IsPassword`) or the text looks like a secret, Rova shows a password prompt and types the value directly; the model only learns "credential filled".
 
-**Screen help** — Ctrl+Alt+Shift+Space (or "what's on my screen?") renders the window behind NOVA with `PrintWindow`, reads it with Windows' built-in OCR or UI Automation, and explains it.
+**Screen help** — Ctrl+Alt+Shift+Space (or "what's on my screen?") renders the window behind Rova with `PrintWindow`, reads it with Windows' built-in OCR or UI Automation, and explains it.
 
 **Phone control** — "Allow my phone to control this computer" lets a paired phone send agent requests; every click, command and file change still asks on the PC.
 
@@ -175,12 +180,13 @@ Exact actions run first through the existing parser (real Clock alarms and timer
 | "latest news about the Chennai metro", "look up …" | Dated Google News headlines or web sources, summarised by the on-device model |
 | "set volume to 40", "turn on the flashlight", "what's my battery?", "wifi" | AudioManager, CameraManager torch, BatteryManager, Wi-Fi panel |
 | "remember that …", "save that as a skill" | Memory and skills in the app's private folder |
-| "remind me to … in 20 minutes", "every day at 8am, …" | Background job with a notification; a scheduled request opens NOVA ready to run |
+| "remind me to … in 20 minutes", "every day at 8am, …" | Background job with a notification; a scheduled request opens Rova ready to run |
 | "tell me when … drops below 20k" | Background price or page check with an alert |
 | "morning briefing" (or a daily notification in Settings) | Weather, today's calendar, reminders and headlines |
 | Copy text, then "translate this to tamil", "summarise this" | Clipboard, with results copied back |
 | 📎 Attach a PDF, Word or text file, then ask | Text extraction and passage ranking, answered by the on-device model |
 | "weekly summary" | Requests by day from the daily logs |
+| "Hey Rova" (Settings → Listen for "Hey Rova") | Background listening with a notification. A short tone means it heard you; for 10 seconds after that, and after each spoken reply, a follow-up needs no wake word. Every recognition guess is checked, and "He Rova", "Hey Rover" or "Herova" also count |
 
 ---
 
@@ -201,11 +207,11 @@ Android downloads these from Hugging Face, resumes interrupted downloads and ver
 | TinyLlama 1.1B | 1.15 GB | Apache 2.0 | Small general chat |
 | SmolLM 135M | 167 MB | Apache 2.0 | Tiny test model |
 
-Windows uses Ollama with the same suggestions and automatic choice as Mac NOVA (for example `qwen3:4b-instruct` for planning, `qwen2.5-coder` for code, a Dolphin model for declined replies).
+Windows uses Ollama with the same suggestions and automatic choice as Mac Rova (for example `qwen3:4b-instruct` for planning, `qwen2.5-coder` for code, a Dolphin model for declined replies).
 
 ---
 
-## 🔗 Works with Every NOVA App
+## 🔗 Works with Every Rova App
 
 ```mermaid
 flowchart LR
@@ -215,7 +221,7 @@ flowchart LR
   I <--> W
 ```
 
-All four speak **NovaLink v3**: one request and one reply per TLS 1.3 connection, a certificate pinned by the pairing code, and local-network discovery. The QR code also carries private network addresses for Wi-Fi that blocks discovery. Full specification: [Protocol/NOVALINK.md](Protocol/NOVALINK.md).
+All four speak **RovaLink v3**: one request and one reply per TLS 1.3 connection, a certificate pinned by the pairing code, and local-network discovery. The QR code also carries private network addresses for Wi-Fi that blocks discovery. Full specification: [Protocol/ROVALINK.md](Protocol/ROVALINK.md).
 
 ---
 
@@ -227,7 +233,7 @@ All four speak **NovaLink v3**: one request and one reply per TLS 1.3 connection
 | Passwords | Hidden from every model; Windows types them from a password prompt; phone tools never type into other apps |
 | Sensitive files | Key, credential and cookie stores are blocked for file tools |
 | Prompt injection | Page text, files and tool results are labelled untrusted data |
-| Local data | Memory, logs, skills and schedules stay in `%APPDATA%\NOVA` or the Android app's private storage |
+| Local data | Memory, logs, skills and schedules stay in `%APPDATA%\Rova` or the Android app's private storage |
 | Network | Weather sends only the city, news only the search words, store checks only the product name |
 | Phone link | TLS 1.3, pinned certificate, 256-bit secret, one-hour sessions, control off until the computer's owner enables it |
 
@@ -258,7 +264,7 @@ Taken on a Samsung SM-A166P with Android 16, before this version's agent feature
 
 | Check | Command | Covers |
 |---|---|---|
-| Windows core | `cd Windows && dotnet test tests/Nova.Core.Tests` | 59 tests: protocol, TLS loopback, Ollama, planner rules, time parsing, schedules, watches, memory, skills, clean-up and undo, file undo, declined replies, model choice, documents, and **live runs** against a local Ollama when one is reachable |
+| Windows core | `cd Windows && dotnet test tests/Rova.Core.Tests` | 59 tests: protocol, TLS loopback, Ollama, planner rules, time parsing, schedules, watches, memory, skills, clean-up and undo, file undo, declined replies, model choice, documents, and **live runs** against a local Ollama when one is reachable |
 | Android core | `cd Android && ./gradlew :core:test` | Protocol golden files and interop, plus 15 agent tests: planner, time parsing, watches, schedules, memory, skills, weekly summary, passages, secrets, declined replies |
 | All platforms | `./tools/run-all-tests.sh` (on a Mac, with `MyPet-Apple` cloned alongside) | C#, Kotlin and Swift against each other |
 
@@ -294,10 +300,10 @@ Open **Settings → On-device models**, download a model, and try "timer for 1 m
 
 ```bash
 cd Windows
-dotnet publish src/Nova.Windows -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o dist/win-x64
+dotnet publish src/Rova.Windows -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o dist/win-x64
 ```
 
-On first launch NOVA recommends a model for the PC's memory and offers to download it. Shortcuts: **Ctrl+Alt+Space** opens NOVA, **Ctrl+Alt+Shift+Space** explains the front window.
+On first launch Rova recommends a model for the PC's memory and offers to download it. Shortcuts: **Ctrl+Alt+Space** opens Rova, **Ctrl+Alt+Shift+Space** explains the front window.
 
 **Pairing** — Same Wi-Fi → on the computer, Connect → **Start Sharing** → on the phone, **Computer Connection → Scan QR code**.
 
@@ -309,23 +315,23 @@ On first launch NOVA recommends a model for the PC's memory and offers to downlo
 
 | File | Responsibility |
 |---|---|
-| `Nova.Core/Agent/TaskPlanner.cs` | Splitting, rules, model plans |
-| `Nova.Core/Agent/TaskRunner.cs` | Step execution, parallel batches, reviewer, resume, declined-reply retry, model choice |
-| `Nova.Core/Agent/LocalAgent.cs` | JSON-decision agent loop with guards and result offloading |
-| `Nova.Core/Agent/CoreTools.cs` | Files, PowerShell, memory, skills, schedules, documents, web, MCP |
-| `Nova.Core/Agent/Web.cs` | Search, page reading, store prices, headlines, weather, watches |
-| `Nova.Core/Agent/Everyday.cs` | Weekly summary, clean-up, project mode, documents, briefing |
-| `Nova.Core/Agent/Memory.cs` · `Schedules.cs` · `Mcp.cs` · `Credentials.cs` · `LocalModels.cs` | Memory, skills, resume state, undo; schedules and time parsing; MCP client and presets; secrets; Ollama calls |
-| `Nova.Windows/WindowsPlatform.cs` | UI Automation, SendInput, OCR, Core Audio, dialogs, toasts, PowerShell |
-| `Nova.Windows/MainWindow.xaml(.cs)` | Chat with live steps, Agent and Everyday tabs, scheduler, hotkeys, first run, phone link |
-| `Nova.Core/LinkHost.cs` · `NovaTls.cs` · `Ollama/*` | NovaLink server, TLS 1.3, model runtime and manager |
+| `Rova.Core/Agent/TaskPlanner.cs` | Splitting, rules, model plans |
+| `Rova.Core/Agent/TaskRunner.cs` | Step execution, parallel batches, reviewer, resume, declined-reply retry, model choice |
+| `Rova.Core/Agent/LocalAgent.cs` | JSON-decision agent loop with guards and result offloading |
+| `Rova.Core/Agent/CoreTools.cs` | Files, PowerShell, memory, skills, schedules, documents, web, MCP |
+| `Rova.Core/Agent/Web.cs` | Search, page reading, store prices, headlines, weather, watches |
+| `Rova.Core/Agent/Everyday.cs` | Weekly summary, clean-up, project mode, documents, briefing |
+| `Rova.Core/Agent/Memory.cs` · `Schedules.cs` · `Mcp.cs` · `Credentials.cs` · `LocalModels.cs` | Memory, skills, resume state, undo; schedules and time parsing; MCP client and presets; secrets; Ollama calls |
+| `Rova.Windows/WindowsPlatform.cs` | UI Automation, SendInput, OCR, Core Audio, dialogs, toasts, PowerShell |
+| `Rova.Windows/MainWindow.xaml(.cs)` | Chat with live steps, Agent and Everyday tabs, scheduler, hotkeys, first run, phone link |
+| `Rova.Core/LinkHost.cs` · `RovaTls.cs` · `Ollama/*` | RovaLink server, TLS 1.3, model runtime and manager |
 
 ### Android (`Android`)
 
 | File | Responsibility |
 |---|---|
-| `core/src/main/kotlin/dev/nova/agent/Planner.kt` | Secrets, step types, rules, declined-reply detection |
-| `core/src/main/kotlin/dev/nova/agent/Everyday.kt` | Time parser, watches, schedule store, memory, skills, weekly summary, passages |
+| `core/src/main/kotlin/dev/rova/agent/Planner.kt` | Secrets, step types, rules, declined-reply detection |
+| `core/src/main/kotlin/dev/rova/agent/Everyday.kt` | Time parser, watches, schedule store, memory, skills, weekly summary, passages |
 | `app/.../agent/PhoneAgent.kt` | Phone tools, web, documents, background jobs, notifications |
 | `app/.../PhoneAssistant.kt` | Exact actions first, then the agent; streaming chat; documents |
 | `app/.../tools/PhoneTools.kt` | Alarms, timers, reminders, calendar events and schedule |
@@ -335,10 +341,10 @@ On first launch NOVA recommends a model for the PC's memory and offers to downlo
 
 ## ⚠️ Known Limitations
 
-- **Windows has not run on a real PC yet.** It builds, publishes as a single `NOVA.exe`, and its core passes 59 tests on a Mac, but the window, UI Automation, OCR, audio and hotkeys need a first run on Windows.
+- **Windows has not run on a real PC yet.** It builds, publishes as a single `Rova.exe`, and its core passes 59 tests on a Mac, but the window, UI Automation, OCR, audio and hotkeys need a first run on Windows.
 - **The new Android agent features have not been tried on a phone yet.** They build and their core logic passes unit tests.
 - Android plans with rules only, and the phone models are small, so long multi-part requests are better sent to a paired computer.
-- Stores can limit automated price checks; NOVA then opens the results in the browser.
+- Stores can limit automated price checks; Rova then opens the results in the browser.
 - Android cannot read other apps' screens without an accessibility service, which this version does not include.
 
 ---
