@@ -24,6 +24,7 @@ class PlannerTest {
 
     @Test fun youtube() { expect("play believer on youtube", Skill.youtube to "believer"); expect("youtube la believer song podu", Skill.youtube to "believer") }
     @Test fun multiPart() = expect("play believer on youtube and then tell me the price of airpods pro on amazon", Skill.youtube to "believer", Skill.shop to "airpods pro")
+    @Test fun spokenFillers() = expect("a open whatsapp and open youtube in the chrome", Skill.openApp to "whatsapp", Skill.openURL to "https://www.youtube.com")
     @Test fun shop() = expect("amazon la boat airdopes 141 rate sollu", Skill.shop to "boat airdopes 141")
     @Test fun openThings() { expect("open youtube", Skill.openURL to "https://www.youtube.com"); expect("open whatsapp", Skill.openApp to "whatsapp") }
     @Test fun webAndChat() { expect("look up the latest news about the Chennai metro", Skill.webAnswer to null); expect("what is the capital of australia?", Skill.chat to null) }

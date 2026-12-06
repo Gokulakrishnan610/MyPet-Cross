@@ -92,7 +92,9 @@ object TaskPlanner {
 
     fun classify(raw: String): PlanStep? {
         var text = raw.trim()
-        for (lead in listOf("""^(?:then|and|also|next|after that),?\s+""", """^(?:hey |hi |ok )?rova,?\s*""", """^(?:please|can you|could you|would you|kindly)\s+"""))
+        for (lead in listOf("""^(?:then|and|also|next|after that),?\s+""", """^(?:hey |hi |ok )?rova,?\s*""", """^(?:please|can you|could you|would you|kindly)\s+""",
+            // Speech often adds a filler before the command: "a open chrome", "um, play believer".
+            """^(?:a|uh|um|umm|ah|er|so|okay|ok|now),?\s+(?=(?:$VERBS)\b)"""))
             text = Regex(lead, RegexOption.IGNORE_CASE).replace(text, "")
         text = Regex("""\s*(?:please|for me)\s*[.!?]*$""", RegexOption.IGNORE_CASE).replace(text, "")
         val lower = text.lowercase(Locale.ROOT)
@@ -140,7 +142,8 @@ object TaskPlanner {
         m = match(text, """\bhttps?://[^\s]+""")
         if (m != null && has(lower, """^(open|go to|visit|launch|show)\b""")) return PlanStep(Skill.openURL, m.value)
         match(text, """^(?:open|launch|start|go to|visit)\s+(?:the\s+)?(.+?)(?:\s+(?:app|application|website|site))?$""")?.let {
-            val target = it.groupValues[1].trim()
+            // "open youtube in the chrome": the site opens in the browser anyway.
+            val target = it.groupValues[1].replace(Regex("""\s+(?:in|on|using|with)\s+(?:the\s+|a\s+|my\s+)?(?:google\s+)?(?:chrome|browser|web browser)$""", RegexOption.IGNORE_CASE), "").trim()
             knownSite(target)?.let { site -> return PlanStep(Skill.openURL, site) }
             if (Regex("""^[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?$""", RegexOption.IGNORE_CASE).matches(target)) return PlanStep(Skill.openURL, "https://$target")
             if (target.split(" ").size <= 3 && target.none { c -> c == '?' || c == ',' }) return PlanStep(Skill.openApp, target)

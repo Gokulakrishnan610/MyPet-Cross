@@ -44,6 +44,7 @@ public class PlannerTests
         }
     }
 
+    [Fact] public void SpokenFillers() => Expect("a open notepad and open youtube in the chrome", (Skill.openApp, "notepad"), (Skill.openURL, "https://www.youtube.com"));
     [Fact] public void YouTube() { Expect("play believer on youtube", (Skill.youtube, "believer")); Expect("youtube la believer song podu", (Skill.youtube, "believer")); }
     [Fact] public void MultiPart() => Expect("play believer on youtube and then tell me the price of airpods pro on amazon", (Skill.youtube, "believer"), (Skill.shop, "airpods pro"));
     [Fact] public void Shop() { Expect("what is the price of boat airdopes 141 on flipkart", (Skill.shop, "boat airdopes 141")); Expect("amazon la boat airdopes 141 rate sollu", (Skill.shop, "boat airdopes 141")); }

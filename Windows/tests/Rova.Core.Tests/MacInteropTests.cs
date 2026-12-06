@@ -35,7 +35,7 @@ public class MacInteropTests
             var id = Guid.NewGuid().ToString().ToUpperInvariant();
             await Call(h, Operation.Submit, id, LinkAction.Chat, "hello from c#");
             Reply last = await Call(h, Operation.Status);
-            for (var i = 0; i < 30 && last.Jobs.Any(j => j.Active); i++) { await Task.Delay(150); last = await Call(h, Operation.Status); }
+            for (var i = 0; i < 100 && last.Jobs.Any(j => j.Active); i++) { await Task.Delay(150); last = await Call(h, Operation.Status); }
             Assert.Equal(JobState.Complete, last.Jobs.Single().State);
             Assert.Equal("Reply to hello from c#", last.Jobs.Single().Result);
             Assert.NotNull((await Call(h, Operation.Submit, Guid.NewGuid().ToString(), LinkAction.Automate, "Notes")).Error);

@@ -73,7 +73,9 @@ public static class TaskPlanner
     public static PlanStep? Classify(string raw)
     {
         var text = raw.Trim();
-        foreach (var lead in new[] { @"^(?:then|and|also|next|after that),?\s+", @"^(?:hey |hi |ok )?rova,?\s*", @"^(?:please|can you|could you|would you|kindly)\s+" })
+        foreach (var lead in new[] { @"^(?:then|and|also|next|after that),?\s+", @"^(?:hey |hi |ok )?rova,?\s*", @"^(?:please|can you|could you|would you|kindly)\s+",
+            // Speech often adds a filler before the command: "a open chrome", "um, play believer".
+            @"^(?:a|uh|um|umm|ah|er|so|okay|ok|now),?\s+(?=(?:" + Verbs + @")\b)" })
             text = Regex.Replace(text, lead, "", I);
         text = Regex.Replace(text, @"\s*(?:please|for me)\s*[.!?]*$", "", I);
         var lower = text.ToLowerInvariant();
@@ -168,7 +170,8 @@ public static class TaskPlanner
         if ((m = Regex.Match(text, @"\bhttps?://[^\s]+", I)).Success && Has(lower, @"^(open|go to|visit|launch|show)\b")) return new(Skill.openURL, m.Value);
         if ((m = Regex.Match(text, @"^(?:open|launch|start|go to|visit)\s+(?:the\s+)?(.+?)(?:\s+(?:app|application|website|site))?$", I)).Success)
         {
-            var target = m.Groups[1].Value.Trim();
+            // "open youtube in the chrome": the site opens in the browser anyway.
+            var target = Regex.Replace(m.Groups[1].Value, @"\s+(?:in|on|using|with)\s+(?:the\s+|a\s+|my\s+)?(?:google\s+)?(?:chrome|edge|browser|web browser)$", "", I).Trim();
             if (KnownSite(target) is { } site) return new(Skill.openURL, site);
             if (Regex.IsMatch(target, @"^[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?$", I)) return new(Skill.openURL, "https://" + target);
             if (target.Split(' ').Length <= 3 && !target.Any(c => c is '?' or ',')) return new(Skill.openApp, target);
