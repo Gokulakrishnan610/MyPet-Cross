@@ -121,6 +121,19 @@ fun PhoneChatScreen(go: (dev.nova.app.Route) -> Unit, back: () -> Unit) {
                 }
                 if (assistant.notice.isNotEmpty()) item { Text(assistant.notice, color = MaterialTheme.colorScheme.error) }
             }
+            val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                if (uri != null) {
+                    val name = context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+                        ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "document"
+                    assistant.attachment = uri to name
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { picker.launch(arrayOf("application/pdf", "text/*", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")) }) {
+                    Text(assistant.attachment?.let { "📎 ${it.second} — ask about it" } ?: "📎 Attach a PDF, Word or text file")
+                }
+                if (assistant.attachment != null) TextButton(onClick = { assistant.attachment = null }) { Text("Remove") }
+            }
             Composer("Message NOVA", busy = assistant.generating, onStop = { assistant.stop() }, prefill = prefill) { text, voice ->
                 prefill = null
                 assistant.send(text, voice) { reply, wasVoice -> if (prefs.autoRead || wasVoice) speaker.speak(reply) }

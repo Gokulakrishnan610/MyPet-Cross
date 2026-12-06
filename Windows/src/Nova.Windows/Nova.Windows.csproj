@@ -9,7 +9,7 @@
     <ApplicationIcon>nova.ico</ApplicationIcon>
     <AssemblyName>NOVA</AssemblyName>
     <RootNamespace>Nova.Windows</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
   <ItemGroup>

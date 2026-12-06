@@ -11,8 +11,8 @@ android {
         applicationId = "dev.nova.android"
         minSdk = 29 // TLS 1.3 needs Android 10
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.2.0"
+        versionCode = 2
+        versionName = "0.3.0"
         ndk { abiFilters += "arm64-v8a" }
     }
     buildFeatures { compose = true }
@@ -42,5 +42,7 @@ dependencies {
     implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("com.google.mediapipe:tasks-genai:0.10.27")
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     testImplementation(kotlin("test"))
 }

@@ -46,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -153,6 +154,27 @@ fun SettingsScreen(link: LinkViewModel, go: (Route) -> Unit, back: () -> Unit) {
                 Slider(prefs.creativity, { prefs.putCreativity(it) }, valueRange = 0f..1f)
                 OutlinedTextField(prefs.memory, { prefs.putMemory(it) }, label = { Text("Local memory (preferences NOVA remembers)") }, modifier = Modifier.fillMaxWidth(), minLines = 2, maxLines = 5,
                     supportingText = { Text("${prefs.memory.length} / 500 · stays on this phone") })
+            }
+            SectionCard("Everyday") {
+                val store = remember { context.getSharedPreferences("nova", 0) }
+                var city by remember { mutableStateOf(store.getString("city", "") ?: "") }
+                var topics by remember { mutableStateOf(store.getString("topics", "technology, India") ?: "") }
+                var briefing by remember { mutableStateOf(store.getBoolean("briefing", false)) }
+                var briefingTime by remember { mutableStateOf(store.getString("briefingTime", "08:00") ?: "08:00") }
+                var copyBack by remember { mutableStateOf(store.getBoolean("copyResults", true)) }
+                fun applyBriefing() {
+                    val schedules = dev.nova.agent.ScheduleStore(context.filesDir)
+                    schedules.remove("morning briefing")
+                    if (briefing) runCatching { schedules.add("task", "morning briefing", "every day at $briefingTime"); dev.nova.app.agent.BackgroundJobs.ensure(context) }
+                }
+                OutlinedTextField(city, { city = it; store.edit().putString("city", it).apply() }, label = { Text("Weather city") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(topics, { topics = it; store.edit().putString("topics", it).apply() }, label = { Text("News topics (comma separated)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                ToggleRow("Morning briefing notification", "Weather, today's calendar, reminders and headlines every day.", briefing) { briefing = it; store.edit().putBoolean("briefing", it).apply(); applyBriefing() }
+                OutlinedTextField(briefingTime, { briefingTime = it; store.edit().putString("briefingTime", it).apply() }, label = { Text("Briefing time (HH:mm)") }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth().onFocusChanged { if (!it.isFocused) applyBriefing() })
+                ToggleRow("Copy translations and fixes back to the clipboard", checked = copyBack) { copyBack = it; store.edit().putBoolean("copyResults", it).apply() }
+                Text("Say “morning briefing”, “remind me to call Amma at 6 pm”, “tell me when AirPods Pro drop below 20k”, or copy text and say “translate this to Tamil”.",
+                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             SectionCard("Voice") {
                 ToggleRow("Read every reply aloud", "Replies to messages you dictate are always read aloud.", prefs.autoRead) { prefs.putAutoRead(it) }

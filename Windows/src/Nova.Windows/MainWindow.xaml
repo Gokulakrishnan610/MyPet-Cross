@@ -30,8 +30,8 @@
                     </Border>
                     <TextBlock Text="On your phone: NOVA → Computer Connection → Scan QR code" Margin="0,8,0,12" Foreground="#FFB9B2D6"/>
                     <CheckBox x:Name="ShareScreen" Content="Share my screen with the phone (live view)" Checked="ShareScreen_Changed" Unchecked="ShareScreen_Changed"/>
-                    <CheckBox x:Name="AllowControl" Content="Allow my phone to control this computer" IsEnabled="False"/>
-                    <TextBlock Text="The Windows agent is not built yet, so control stays off. Chat, models and the live screen view work now." Foreground="#FFB9B2D6" FontSize="12"/>
+                    <CheckBox x:Name="AllowControl" Content="Allow my phone to control this computer (this session)" Checked="AllowControl_Changed" Unchecked="AllowControl_Changed"/>
+                    <TextBlock Text="When on, requests from the phone run through NOVA's agent here. Clicks, typing, commands and file changes still ask on this computer first." Foreground="#FFB9B2D6" FontSize="12"/>
                     <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                         <TextBlock x:Name="CodeText" FontFamily="Consolas" FontSize="11" Foreground="#FFB9B2D6" MaxWidth="460" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <Button Content="Copy code" Click="CopyCode_Click"/>
@@ -52,10 +52,71 @@
                         <Button x:Name="SendButton" Content="Send" Click="Send_Click"/>
                         <Button x:Name="StopButton" Content="Stop" Click="StopChat_Click" IsEnabled="False"/>
                         <Button Content="Clear" Click="ClearChat_Click" Background="#FF3A3558"/>
+                        <Button Content="Attach file…" Click="Attach_Click" Background="#FF3A3558"/>
                         <TextBlock x:Name="ChatStatus" VerticalAlignment="Center" Foreground="#FFB9B2D6"/>
                     </StackPanel>
                 </StackPanel>
             </Grid>
+        </TabItem>
+        <TabItem Header="Agent">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20">
+                <TextBlock Text="Local agent" FontSize="20" FontWeight="Bold"/>
+                <TextBlock Text="NOVA plans each request into steps, runs built-in skills (YouTube, prices, web answers, apps, reminders) and operates other apps step by step. Bigger models plan better." FontSize="12" Foreground="#FFB9B2D6" Margin="0,4,0,10"/>
+                <TextBlock Text="Planning and actions" FontWeight="SemiBold"/><ComboBox x:Name="AgentBox" Margin="0,4,0,8" SelectionChanged="ModelChoice_Changed"/>
+                <TextBlock Text="Coding" FontWeight="SemiBold"/><ComboBox x:Name="CodingBox" Margin="0,4,0,8" SelectionChanged="ModelChoice_Changed"/>
+                <TextBlock Text="If a reply is declined" FontWeight="SemiBold"/><ComboBox x:Name="RetryBox" Margin="0,4,0,8" SelectionChanged="ModelChoice_Changed"/>
+                <CheckBox x:Name="FastBox" Content="Answer short questions with a faster model" Checked="Everyday_Changed" Unchecked="Everyday_Changed"/>
+                <TextBlock x:Name="ModelSummary" FontSize="12" Foreground="#FFB9B2D6"/>
+                <TextBlock Text="Scheduled" FontWeight="SemiBold" Margin="0,16,0,4"/>
+                <ListBox x:Name="JobList" MinHeight="60" Background="#FF1B1829" BorderBrush="#FF3A3558" Foreground="#FFF2EEFF"/>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <Button Content="Remove selected" Click="RemoveJob_Click" Background="#FF3A3558"/>
+                    <Button Content="Saved memory" Click="OpenMemory_Click" Background="#FF3A3558"/>
+                    <Button Content="Skills folder" Click="OpenSkills_Click" Background="#FF3A3558"/>
+                </StackPanel>
+                <TextBlock Text="Connected services (MCP)" FontWeight="SemiBold" Margin="0,16,0,4"/>
+                <ItemsControl x:Name="McpList">
+                    <ItemsControl.ItemTemplate><DataTemplate>
+                        <DockPanel Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Right" Content="{Binding Action}" Tag="{Binding Id}" Click="McpAction_Click" Background="#FF3A3558"/>
+                            <StackPanel><TextBlock Text="{Binding Title}" FontWeight="SemiBold"/><TextBlock Text="{Binding Note}" FontSize="12" Foreground="#FFB9B2D6"/></StackPanel>
+                        </DockPanel>
+                    </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <DockPanel x:Name="McpSecretPanel" Visibility="Collapsed" Margin="0,4,0,0">
+                    <Button DockPanel.Dock="Right" Content="Save" Click="McpSecret_Click"/>
+                    <PasswordBox x:Name="McpSecret" Padding="6"/>
+                </DockPanel>
+                <TextBlock x:Name="McpStatus" FontSize="12" Foreground="#FFB9B2D6" Margin="0,4,0,0"/>
+                <TextBlock Text="Shortcuts: Ctrl+Alt+Space opens NOVA · Ctrl+Alt+Shift+Space explains the front window." FontSize="12" Foreground="#FFB9B2D6" Margin="0,16,0,0"/>
+            </StackPanel></ScrollViewer>
+        </TabItem>
+        <TabItem Header="Everyday">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20">
+                <TextBlock Text="Morning briefing" FontSize="20" FontWeight="Bold"/>
+                <CheckBox x:Name="BriefingBox" Content="Show a briefing every day" Checked="Everyday_Changed" Unchecked="Everyday_Changed"/>
+                <DockPanel Margin="0,4,0,0"><TextBlock Text="Time (HH:mm)" Width="130" VerticalAlignment="Center"/><TextBox x:Name="BriefingTimeBox" LostFocus="Everyday_Changed"/></DockPanel>
+                <DockPanel Margin="0,6,0,0"><TextBlock Text="Weather city" Width="130" VerticalAlignment="Center"/><TextBox x:Name="CityBox" LostFocus="Everyday_Changed"/></DockPanel>
+                <DockPanel Margin="0,6,0,0"><TextBlock Text="News topics" Width="130" VerticalAlignment="Center"/><TextBox x:Name="TopicsBox" LostFocus="Everyday_Changed"/></DockPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="Show briefing now" Click="BriefingNow_Click"/>
+                    <Button Content="Weekly summary" Click="WeeklyNow_Click" Background="#FF3A3558"/>
+                </StackPanel>
+                <TextBlock Text="Clipboard" FontSize="20" FontWeight="Bold" Margin="0,18,0,0"/>
+                <CheckBox x:Name="CopyBackBox" Content="Copy translations and fixes back to the clipboard" Checked="Everyday_Changed" Unchecked="Everyday_Changed"/>
+                <TextBlock Text="Copy something, then say “translate this to Tamil”, “summarise this”, “fix this code” or “reply to this”." FontSize="12" Foreground="#FFB9B2D6"/>
+                <TextBlock Text="Coding project" FontSize="20" FontWeight="Bold" Margin="0,18,0,0"/>
+                <DockPanel Margin="0,4,0,0">
+                    <Button DockPanel.Dock="Right" Content="Clear" Click="ClearProject_Click" Background="#FF3A3558" Margin="8,0,0,0"/>
+                    <Button DockPanel.Dock="Right" Content="Choose…" Click="ChooseProject_Click"/>
+                    <TextBlock x:Name="ProjectText" VerticalAlignment="Center" FontFamily="Consolas" FontSize="12"/>
+                </DockPanel>
+                <TextBlock Text="Commands run in this folder. Say “run the tests” or “fix the failing test”. File changes ask first and can be undone." FontSize="12" Foreground="#FFB9B2D6"/>
+                <TextBlock Text="Files" FontSize="20" FontWeight="Bold" Margin="0,18,0,0"/>
+                <DockPanel Margin="0,4,0,0"><TextBlock Text="Clean-up sorts files older than (days)" Width="260" VerticalAlignment="Center"/><TextBox x:Name="CleanupBox" LostFocus="Everyday_Changed"/></DockPanel>
+                <TextBlock Text="Say “clean up my downloads”. Files move into “Sorted by NOVA”, never deleted, and “undo the clean-up” puts them back." FontSize="12" Foreground="#FFB9B2D6"/>
+                <TextBlock x:Name="EverydayStatus" FontSize="12" Foreground="#FFB9B2D6" Margin="0,10,0,0"/>
+            </StackPanel></ScrollViewer>
         </TabItem>
         <TabItem Header="Models">
             <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20">
@@ -103,7 +164,7 @@
                 <TextBlock x:Name="CreativityLabel" FontWeight="SemiBold"/>
                 <Slider x:Name="CreativitySlider" Minimum="0" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="Creativity_Changed" Margin="0,6,0,14"/>
                 <CheckBox x:Name="ReadAloudBox" Content="Read replies aloud" Checked="ReadAloud_Changed" Unchecked="ReadAloud_Changed"/>
-                <TextBlock Text="NOVA for Windows 0.1.0 · NovaLink protocol 3" FontSize="12" Foreground="#FFB9B2D6" Margin="0,24,0,0"/>
+                <TextBlock Text="NOVA for Windows 0.2.0 · NovaLink protocol 3" FontSize="12" Foreground="#FFB9B2D6" Margin="0,24,0,0"/>
             </StackPanel>
         </TabItem>
     </TabControl>

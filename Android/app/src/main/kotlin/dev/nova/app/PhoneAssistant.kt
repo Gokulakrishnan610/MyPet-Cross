@@ -16,6 +16,7 @@ import dev.nova.app.llm.ModelStore
 import dev.nova.app.tools.IntentParser
 import dev.nova.app.tools.PhoneTools
 import dev.nova.app.tools.ToolCall
+import dev.nova.app.agent.PhoneAgent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -35,6 +36,7 @@ class PhoneAssistant private constructor(private val context: Context) {
     val store = ModelStore.get(context)
     private val llm = LocalLlm.get(context)
     private val tools = PhoneTools(context)
+    val agent = PhoneAgent(context)
     private val history = HistoryStore(context)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val main = Handler(Looper.getMainLooper())
@@ -46,6 +48,8 @@ class PhoneAssistant private constructor(private val context: Context) {
     var notice by mutableStateOf("")
     /** Text shared into NOVA from another app. The chat screen puts it in the message box. */
     var incoming by mutableStateOf<String?>(null)
+    /** A document picked in the chat; the next message is a question about it. */
+    var attachment by mutableStateOf<Pair<android.net.Uri, String>?>(null)
     /** Permissions the pending request needs. The screen asks for them, then calls [resumePending]. */
     var permissionRequest by mutableStateOf<List<String>>(emptyList()); private set
     private var pending: Triple<String, Boolean, (String, Boolean) -> Unit>? = null
@@ -61,6 +65,7 @@ class PhoneAssistant private constructor(private val context: Context) {
     }
 
     fun send(text: String, fromVoice: Boolean, onReply: (String, Boolean) -> Unit = { _, _ -> }) {
+        attachment?.let { (uri, name) -> attachment = null; askDocument(uri, name, text); return }
         val question = text.trim()
         if (question.isEmpty() || generating) return
         notice = ""
@@ -76,6 +81,8 @@ class PhoneAssistant private constructor(private val context: Context) {
         IntentParser.needsMoreInfo(question)?.let { hint ->
             turns.add(ChatTurn(question = question, answer = hint)); persist(); onReply(hint, fromVoice); return
         }
+        val steps = agent.plan(question)
+        if (!agent.isPlainChat(steps)) { runAgent(question, steps, fromVoice, onReply); return }
         val model = activeModel()
         if (model == null) {
             val msg = "I can set alarms, timers, reminders and calendar events right now. To chat, download a model in Settings → On-device models."
@@ -89,6 +96,7 @@ class PhoneAssistant private constructor(private val context: Context) {
             append("You are NOVA, a concise personal assistant running on the user's phone. Reply in English in under 120 words. ")
             append("Never claim to have done something you did not do. Today is ${SimpleDateFormat("EEEE d MMMM yyyy, h:mm a", Locale.getDefault()).format(Date())}.")
             if (prefs.memory.isNotBlank()) append(" User preferences: ${prefs.memory.take(500)}")
+            agent.memory.digest().takeIf { it.isNotBlank() }?.let { append("\n").append(it) }
         }
         val prompt = llm.promptFor(model, system, recent, question.take(1200))
         job = scope.launch {
@@ -111,6 +119,48 @@ class PhoneAssistant private constructor(private val context: Context) {
             } catch (e: Throwable) {
                 notice = e.message ?: "The model stopped unexpectedly."
                 if (index < turns.size) turns[index] = turns[index].copy(answer = turns[index].answer.ifEmpty { "That did not work. ${e.message ?: ""}".trim() })
+            } finally { generating = false; persist() }
+        }
+    }
+
+    /** Collects a full answer from the on-device model, for agent steps that need language. */
+    private suspend fun ask(system: String, prompt: String): String {
+        val model = activeModel() ?: throw IllegalStateException("Download an on-device model in Settings → On-device models for this step.")
+        val text = StringBuilder()
+        llm.generate(model, store, llm.promptFor(model, system, emptyList(), prompt.take(3000)), prefs.creativity) { text.append(it) }
+        return clean(text.toString()).trim().ifEmpty { "I could not come up with an answer." }
+    }
+
+    private fun runAgent(question: String, steps: List<dev.nova.agent.PlanStep>, fromVoice: Boolean, onReply: (String, Boolean) -> Unit) {
+        val index = turns.size
+        turns.add(ChatTurn(question = question, actions = steps.map { "… ${it.title}" }))
+        generating = true
+        job = scope.launch {
+            try {
+                val reply = agent.run(question, steps, ::ask)
+                turns[index] = turns[index].copy(answer = reply.text, actions = reply.actions)
+                onReply(reply.text, fromVoice)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                turns[index] = turns[index].copy(answer = "Stopped.")
+            } catch (e: Throwable) {
+                turns[index] = turns[index].copy(answer = "That did not work. ${e.message ?: ""}".trim())
+            } finally { generating = false; persist() }
+        }
+    }
+
+    /** Answers a question about a document the user picked. */
+    fun askDocument(uri: android.net.Uri, name: String, question: String) {
+        if (generating) return
+        val index = turns.size
+        val q = question.ifBlank { "Summarise the key points." }
+        turns.add(ChatTurn(question = "$q  [$name]", actions = listOf("… Read $name")))
+        generating = true
+        job = scope.launch {
+            try {
+                val answer = agent.askDocument(uri, name, q, ::ask)
+                turns[index] = turns[index].copy(answer = answer, actions = listOf("✓ Read $name"))
+            } catch (e: Throwable) {
+                turns[index] = turns[index].copy(answer = "Couldn’t read that: ${e.message ?: ""}".trim(), actions = listOf("✕ Read $name"))
             } finally { generating = false; persist() }
         }
     }
